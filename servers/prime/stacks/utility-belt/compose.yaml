@@ -70,6 +70,7 @@ services:
       - paperless:/mnt/paperless
       - firefox:/mnt/firefox
       - web-venlosevrind.nl:/mnt/web-venlosevrind
+      - web-herungerberg.nl:/mnt/web-herungerberg
     networks:
       - web
     env_file: 
@@ -197,4 +198,6 @@ volumes:
   paperless:
     external: true
   web-venlosevrind.nl:
+    external: true
+  web-herungerberg.nl:
     external: true
