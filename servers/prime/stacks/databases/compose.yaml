@@ -120,6 +120,41 @@ services:
       start_period: 20s
       retries: 5
 
+  postgresql-geopulse:
+    image: postgis/postgis:18-3.6
+    container_name: postgresql-geopulse
+    shm_size: 256mb
+    env_file: ./env/postgresql-geopulse.env
+    volumes:
+      - postgresql-geopulse:/var/lib/postgresql
+    restart: unless-stopped
+    networks:
+      - backend
+    command: >
+      postgres
+      -c timezone=UTC
+      -c shared_buffers=256MB
+      -c work_mem=8MB
+      -c maintenance_work_mem=64MB
+      -c effective_cache_size=1GB
+      -c max_wal_size=512MB
+      -c checkpoint_completion_target=0.9
+      -c wal_buffers=16MB
+      -c random_page_cost=1.1
+      -c effective_io_concurrency=100
+      -c autovacuum_naptime=60s
+      -c autovacuum_vacuum_scale_factor=0.2
+      -c log_min_duration_statement=5000
+      -c track_io_timing=on
+    healthcheck:
+      test: 
+        - CMD-SHELL
+        - pg_isready -d ${GEOPULSE_PG_DB} -U ${GEOPULSE_PG_USER}
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+
   postgresql-immich:
     image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
     container_name: postgresql-immich
@@ -263,6 +298,8 @@ volumes:
   mongodb:
     external: true
   postgresql-airtrail:
+    external: true
+  postgresql-geopulse:
     external: true
   postgresql-immich:
     external: true
