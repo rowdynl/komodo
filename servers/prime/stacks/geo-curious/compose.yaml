@@ -58,6 +58,9 @@ services:
       - web
     restart: unless-stopped
     env_file: ./env/geopulse.env
+    depends_on:
+      geopulse-backend:
+        condition: service_healthy
     labels:
       - flame.type=application
       - flame.category=Geo-Curious
